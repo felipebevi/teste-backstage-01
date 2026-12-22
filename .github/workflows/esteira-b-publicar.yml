@@ -1,0 +1,36 @@
+name: Esteira B - Publicar
+
+# O painel encontra a execução por este título. Não remova o [idp:...].
+run-name: 'Publicar ${{ inputs.NAMESPACE }} [idp:${{ inputs.idp_run_id }}]'
+
+on:
+  workflow_dispatch:
+    inputs:
+      idp_run_id:
+        description: Preenchido pelo painel
+        required: false
+      NAMESPACE:
+        required: true
+      HOSTNAME:
+        required: true
+
+permissions: {}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      NAMESPACE: ${{ inputs.NAMESPACE }}
+      HOSTNAME: ${{ inputs.HOSTNAME }}
+    steps:
+      - name: Gerar a saída
+        run: |
+          echo "Recebido da esteira A: $NAMESPACE / $HOSTNAME"
+          jq -n --arg url "https://$HOSTNAME" \
+            --arg quando "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{url: $url, publicado_em: $quando}' | tee output.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: idp-output
+          path: output.json
+          retention-days: 7
