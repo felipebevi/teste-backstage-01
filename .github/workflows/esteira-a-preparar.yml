@@ -1,0 +1,35 @@
+name: Esteira A - Preparar
+
+# O painel encontra a execução por este título. Não remova o [idp:...].
+run-name: 'Preparar ${{ inputs.TENANT }} [idp:${{ inputs.idp_run_id }}]'
+
+on:
+  workflow_dispatch:
+    inputs:
+      idp_run_id:
+        description: Preenchido pelo painel
+        required: false
+      TENANT:
+        required: true
+      AMBIENTE:
+        required: true
+
+permissions: {}
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    env:
+      TENANT: ${{ inputs.TENANT }}
+      AMBIENTE: ${{ inputs.AMBIENTE }}
+    steps:
+      - name: Gerar a saída
+        run: |
+          echo "Recebido do painel: $TENANT / $AMBIENTE"
+          jq -n --arg ns "$TENANT-$AMBIENTE" \
+            '{namespace: $ns, hostname: ($ns + ".exemplo.local")}' | tee output.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: idp-output
+          path: output.json
+          retention-days: 7
